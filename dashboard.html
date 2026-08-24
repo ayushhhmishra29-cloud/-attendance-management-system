@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard - Attendance System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <h2>📋 Attendance System</h2>
+  <div>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="report.html">Report</a>
+    <a href="index.html">Logout</a>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Add Student</h3>
+    <div class="add-student-row">
+      <input type="text" id="newName" placeholder="Student Name">
+      <input type="text" id="newRoll" placeholder="Roll Number">
+      <button class="btn-primary" onclick="addStudent()">Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Mark Attendance</h3>
+    <div class="date-row">
+      <label style="margin:0;">Date:</label>
+      <input type="date" id="attendanceDate" style="max-width:200px;">
+      <button class="btn-primary" onclick="loadAttendanceForDate()">Load</button>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Roll No</th><th>Name</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody id="studentTableBody"></tbody>
+    </table>
+    <button class="btn-primary" style="margin-top:18px;" onclick="saveAttendance()">Save Attendance</button>
+  </div>
+
+</div>
+
+<script>
+let students = [];
+let attendanceMap = {}; // studentId -> 'Present' | 'Absent'
+
+document.getElementById('attendanceDate').valueAsDate = new Date();
+
+async function loadStudents() {
+  const res = await fetch('/api/students');
+  students = await res.json();
+  renderTable();
+}
+
+function renderTable() {
+  const tbody = document.getElementById('studentTableBody');
+  if (students.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No students added yet</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = students.map(s => {
+    const status = attendanceMap[s.id] || 'Present';
+    return `
+      <tr>
+        <td>${s.roll}</td>
+        <td>${s.name}</td>
+        <td>
+          <div class="status-toggle">
+            <button class="status-btn present ${status === 'Present' ? 'active' : ''}" onclick="setStatus(${s.id}, 'Present')">Present</button>
+            <button class="status-btn absent ${status === 'Absent' ? 'active' : ''}" onclick="setStatus(${s.id}, 'Absent')">Absent</button>
+          </div>
+        </td>
+        <td><button class="btn-danger" onclick="deleteStudent(${s.id})">Remove</button></td>
+      </tr>`;
+  }).join('');
+}
+
+function setStatus(id, status) {
+  attendanceMap[id] = status;
+  renderTable();
+}
+
+async function addStudent() {
+  const name = document.getElementById('newName').value.trim();
+  const roll = document.getElementById('newRoll').value.trim();
+  if (!name || !roll) return alert('Enter both name and roll number');
+
+  await fetch('/api/students', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, roll })
+  });
+  document.getElementById('newName').value = '';
+  document.getElementById('newRoll').value = '';
+  loadStudents();
+}
+
+async function deleteStudent(id) {
+  if (!confirm('Remove this student?')) return;
+  await fetch('/api/students/' + id, { method: 'DELETE' });
+  loadStudents();
+}
+
+async function loadAttendanceForDate() {
+  const date = document.getElementById('attendanceDate').value;
+  const res = await fetch('/api/attendance/' + date);
+  const records = await res.json();
+  attendanceMap = {};
+  records.forEach(r => attendanceMap[r.studentId] = r.status);
+  renderTable();
+}
+
+async function saveAttendance() {
+  const date = document.getElementById('attendanceDate').value;
+  if (!date) return alert('Select a date first');
+
+  const records = students.map(s => ({
+    studentId: s.id,
+    status: attendanceMap[s.id] || 'Present'
+  }));
+
+  await fetch('/api/attendance', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date, records })
+  });
+
+  alert('Attendance saved for ' + date);
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>

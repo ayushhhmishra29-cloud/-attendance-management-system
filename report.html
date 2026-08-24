@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Report - Attendance System</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="navbar">
+  <h2>📋 Attendance System</h2>
+  <div>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="report.html">Report</a>
+    <a href="index.html">Logout</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h3>Attendance Report</h3>
+    <table>
+      <thead>
+        <tr><th>Roll No</th><th>Name</th><th>Present Days</th><th>Total Days</th><th>Percentage</th></tr>
+      </thead>
+      <tbody id="reportBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Defaulter List (&lt; 75% Attendance)</h3>
+    <table>
+      <thead>
+        <tr><th>Roll No</th><th>Name</th><th>Percentage</th></tr>
+      </thead>
+      <tbody id="defaulterBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+async function loadReport() {
+  const res = await fetch('/api/report');
+  const report = await res.json();
+
+  const reportBody = document.getElementById('reportBody');
+  const defaulterBody = document.getElementById('defaulterBody');
+
+  if (report.length === 0) {
+    reportBody.innerHTML = `<tr><td colspan="5" class="empty-state">No data yet</td></tr>`;
+    return;
+  }
+
+  reportBody.innerHTML = report.map(r => `
+    <tr>
+      <td>${r.roll}</td>
+      <td>${r.name}</td>
+      <td>${r.presentDays}</td>
+      <td>${r.totalDays}</td>
+      <td><span class="percentage-badge ${r.percentage >= 75 ? 'pct-good' : 'pct-bad'}">${r.percentage}%</span></td>
+    </tr>`).join('');
+
+  const defaulters = report.filter(r => r.isDefaulter);
+  defaulterBody.innerHTML = defaulters.length
+    ? defaulters.map(r => `
+        <tr>
+          <td>${r.roll}</td>
+          <td>${r.name}</td>
+          <td><span class="percentage-badge pct-bad">${r.percentage}%</span></td>
+        </tr>`).join('')
+    : `<tr><td colspan="3" class="empty-state">No defaulters 🎉</td></tr>`;
+}
+
+loadReport();
+</script>
+
+</body>
+</html>

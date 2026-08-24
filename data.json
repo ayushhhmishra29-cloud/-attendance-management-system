@@ -1,0 +1,56 @@
+{
+  "students": [
+    {
+      "id": 1,
+      "name": "Aarav Sharma",
+      "roll": "101"
+    },
+    {
+      "id": 2,
+      "name": "Priya Verma",
+      "roll": "102"
+    },
+    {
+      "id": 3,
+      "name": "Rohan Patil",
+      "roll": "103"
+    },
+    {
+      "id": 4,
+      "name": "Sneha Kulkarni",
+      "roll": "104"
+    },
+    {
+      "id": 5,
+      "name": "Aditya Joshi",
+      "roll": "105"
+    }
+  ],
+  "attendance": [
+    {
+      "date": "2026-08-24",
+      "studentId": 1,
+      "status": "Absent"
+    },
+    {
+      "date": "2026-08-24",
+      "studentId": 2,
+      "status": "Present"
+    },
+    {
+      "date": "2026-08-24",
+      "studentId": 3,
+      "status": "Absent"
+    },
+    {
+      "date": "2026-08-24",
+      "studentId": 4,
+      "status": "Absent"
+    },
+    {
+      "date": "2026-08-24",
+      "studentId": 5,
+      "status": "Present"
+    }
+  ]
+}
